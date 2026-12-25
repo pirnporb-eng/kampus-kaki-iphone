@@ -2,6 +2,7 @@ package com.joe.week14.phone
 
 import com.joe.week14.reminders.PhoneProblem
 import com.joe.week14.reminders.PlannedReminder
+import com.joe.week14.reminders.ReminderKind
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSUserDefaults
@@ -12,6 +13,7 @@ import platform.UserNotifications.UNAuthorizationStatusEphemeral
 import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSettingDisabled
 import platform.UserNotifications.UNNotificationSettingEnabled
@@ -60,7 +62,15 @@ class IosNotifications : PhoneNotifications {
         }
     }
 
-    override fun removeShown() = center.removeAllDeliveredNotifications()
+    override fun removeShown(kind: ReminderKind?) {
+        if (kind == null) return center.removeAllDeliveredNotifications()
+        center.getDeliveredNotificationsWithCompletionHandler { shown ->
+            val ids = shown.orEmpty().map { (it as UNNotification).request }
+                .filter { it.content.threadIdentifier == kind.name }
+                .map { it.identifier }
+            center.removeDeliveredNotificationsWithIdentifiers(ids)
+        }
+    }
 
     override suspend fun findProblems(): List<PhoneProblem> {
         if (!areAllowed()) return listOf(PhoneProblem("Notifications are off for Kampus Kaki."))

@@ -49,7 +49,12 @@ data class Deadline(
     val marksGot: Double? = null,   // 17.0 in "17 out of 20"
     val marksTotal: Double? = null, // 20.0 in "17 out of 20"
     val doneAt: LocalDateTime? = null, // when it was ticked, used for the on-time streak
+    val isMissed: Boolean = false,     // the student said "Missed it", so it will not be handed in
 )
+
+/** True while the student still has to do it. */
+val Deadline.isOpen: Boolean
+    get() = !isDone && !isMissed
 
 /** One class in the weekly timetable. */
 data class ClassSession(
@@ -121,7 +126,7 @@ enum class AppLook(val label: String) {
     BERRY("Berry"),
 }
 
-/** A short summary of the day at this time. */
+/** A reminder that comes every day at this time, such as a short summary of the day. */
 data class CheckIn(val time: LocalTime, val isOn: Boolean = true)
 
 data class ReminderSettings(
@@ -132,6 +137,7 @@ data class ReminderSettings(
     val weeklyDay: DayOfWeek = DayOfWeek.SUNDAY,
     val weeklyTime: LocalTime = LocalTime(20, 0),
     val checkIns: List<CheckIn> = listOf(7, 12, 17, 22).map { hour -> CheckIn(LocalTime(hour, 0)) },
+    val overdue: CheckIn = CheckIn(LocalTime(18, 0)), // once a day, only while something is overdue
 )
 
 /** Everything the app saves on the phone. */

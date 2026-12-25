@@ -20,6 +20,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
+        delegate.app.onAppLeft()
         delegate.askForWakeUp()
     }
 }

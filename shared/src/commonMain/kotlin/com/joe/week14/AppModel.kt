@@ -20,10 +20,12 @@ import com.joe.week14.logic.BusRoute
 import com.joe.week14.logic.addMissingStyles
 import com.joe.week14.logic.freshData
 import com.joe.week14.logic.newId
+import com.joe.week14.logic.overdueWork
 import com.joe.week14.logic.subjectKey
 import com.joe.week14.logic.withRoute
 import com.joe.week14.phone.Phone
 import com.joe.week14.reminders.PhoneProblem
+import com.joe.week14.reminders.ReminderKind
 import com.joe.week14.reminders.planReminders
 import com.joe.week14.reminders.simpleTestReminder
 import com.joe.week14.reminders.testReminders
@@ -101,6 +103,9 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
         sync.restart()
     }
 
+    /** Called when the student leaves the app. The reminders do not need the internet. */
+    fun onAppLeft() = sync.pause()
+
     /** Gives the iPhone the next reminders. The phone also does this by itself once in a while (see iosApp). */
     fun planReminders() = phone.notifications.plan(planReminders(data, LocalDateTime.now()))
 
@@ -161,8 +166,14 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
     /** Ticks or unticks a deadline, and remembers when it was ticked. */
     fun toggleDone(deadline: Deadline) {
         val isNowDone = !deadline.isDone
-        saveDeadline(deadline.copy(isDone = isNowDone, doneAt = if (isNowDone) LocalDateTime.now() else null))
+        val doneAt = if (isNowDone) LocalDateTime.now() else null
+        saveDeadline(deadline.copy(isDone = isNowDone, doneAt = doneAt, isMissed = false))
     }
+
+    /** The lecturer gave more time. The reminders start again for the new date. */
+    fun setDueDate(deadline: Deadline, dueAt: LocalDateTime) = saveDeadline(deadline.copy(dueAt = dueAt, isMissed = false))
+
+    fun setMissed(deadline: Deadline, isMissed: Boolean) = saveDeadline(deadline.copy(isMissed = isMissed))
 
     /** Adds a new bus (id 0) or replaces the one with the same id. */
     fun saveBus(bus: Bus) = change(data.copy(buses = saveItem(data.buses, bus, { it.id }, { item, id -> item.copy(id = id) })))
@@ -311,5 +322,6 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
         storage.save(newData)
         planReminders()
         refresh()
+        if (overdueWork(newData, now).isEmpty()) phone.notifications.removeShown(ReminderKind.OVERDUE)
     }
 }

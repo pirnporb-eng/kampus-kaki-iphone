@@ -2,6 +2,7 @@ package com.joe.week14.phone
 
 import com.joe.week14.reminders.PhoneProblem
 import com.joe.week14.reminders.PlannedReminder
+import com.joe.week14.reminders.ReminderKind
 
 // The shared code cannot touch the iPhone by itself. These interfaces say what it needs from the phone.
 // The real ones are in iosMain. The tests use pretend ones.
@@ -34,8 +35,8 @@ interface PhoneNotifications {
     /** Shows these after some seconds. They do not touch the planned ones. */
     fun showSoon(reminders: List<PlannedReminder>, seconds: Int)
 
-    /** Takes away the reminders that are showing now. */
-    fun removeShown()
+    /** Takes away the reminders that are showing now, all of them or only one kind. */
+    fun removeShown(kind: ReminderKind? = null)
     suspend fun findProblems(): List<PhoneProblem>
 }
 

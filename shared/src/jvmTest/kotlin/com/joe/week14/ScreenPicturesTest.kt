@@ -121,6 +121,18 @@ class ScreenPicturesTest {
     fun darkTabs() = use(example, "dark", dark = true) { allTabs("dark") }
 
     @Test
+    fun overdueWork() = use(
+        example.copy(deadlines = example.deadlines + Deadline(6, "Tutorial 4", "DITP 1113", DeadlineType.ASSIGNMENT, now.minusDays(2))),
+        "overdue",
+    ) { pretend ->
+        picture("overdue-1-card")
+        onNodeWithText("Missed it").performClick()
+        settle()
+        picture("overdue-2-question")
+        assertTrue("\"isMissed\":true" !in pretend.saved["week14.json"]!!, "it asks first")
+    }
+
+    @Test
     fun largeText() = use(example, "large", fontScale = 1.5f) { allTabs("large") }
 
     @Test

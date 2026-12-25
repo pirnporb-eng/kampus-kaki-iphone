@@ -40,7 +40,7 @@ class JSONObject private constructor(private val values: MutableMap<String, Json
 
     // These give a normal value instead of an error when the name is missing
     fun optString(name: String, normal: String = ""): String = (values[name] as? JsonPrimitive)?.contentOrNull ?: normal
-    fun optBoolean(name: String, normal: Boolean): Boolean = (values[name] as? JsonPrimitive)?.booleanOrNull ?: normal
+    fun optBoolean(name: String, normal: Boolean = false): Boolean = (values[name] as? JsonPrimitive)?.booleanOrNull ?: normal
     fun optJSONObject(name: String): JSONObject? = (values[name] as? JsonObject)?.let { JSONObject(it) }
     fun optJSONArray(name: String): JSONArray? = (values[name] as? JsonArray)?.let { JSONArray(it) }
 

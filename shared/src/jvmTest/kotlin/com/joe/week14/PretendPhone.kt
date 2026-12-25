@@ -11,6 +11,7 @@ import com.joe.week14.phone.Web
 import com.joe.week14.phone.WebAnswer
 import com.joe.week14.reminders.PhoneProblem
 import com.joe.week14.reminders.PlannedReminder
+import com.joe.week14.reminders.ReminderKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -44,7 +45,7 @@ class PretendPhone(firebase: FirebaseProject? = null, var googleAnswer: (String)
             override suspend fun areAllowed() = true
             override fun plan(reminders: List<PlannedReminder>) { planned = reminders }
             override fun showSoon(reminders: List<PlannedReminder>, seconds: Int) = Unit
-            override fun removeShown() = Unit
+            override fun removeShown(kind: ReminderKind?) = Unit
             override suspend fun findProblems() = emptyList<PhoneProblem>()
         },
         web = object : Web {

@@ -51,6 +51,8 @@ class IosApp(window: () -> UIWindow) {
 
     fun onAppOpened() = model.onAppOpened()
 
+    fun onAppLeft() = model.onAppLeft()
+
     /** The iPhone wakes the app up for this once in a while, so the reminders do not run out. */
     fun planReminders() = model.planReminders()
 }

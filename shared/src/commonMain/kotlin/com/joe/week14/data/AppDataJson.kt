@@ -37,6 +37,7 @@ fun appDataToJson(data: AppData): String {
                 .put("marksGot", deadline.marksGot)
                 .put("marksTotal", deadline.marksTotal)
                 .put("doneAt", deadline.doneAt?.toString())
+                .put("isMissed", deadline.isMissed)
         )
     }
     json.put("deadlines", deadlines)
@@ -92,9 +93,10 @@ fun appDataToJson(data: AppData): String {
     json.put("busLeadTimes", JSONArray(data.reminders.busLeadTimes.map { it.name }))
     val checkIns = JSONArray()
     for (checkIn in data.reminders.checkIns) {
-        checkIns.put(JSONObject().put("time", checkIn.time.toString()).put("isOn", checkIn.isOn))
+        checkIns.put(checkInToJson(checkIn))
     }
     json.put("checkIns", checkIns)
+    json.put("overdueReminder", checkInToJson(data.reminders.overdue))
     json.put("isFunny", data.reminders.isFunny)
 
     val classLeadTimes = JSONArray()
@@ -142,6 +144,7 @@ fun appDataFromJson(text: String): AppData {
             marksGot = numberOrNull(item, "marksGot"),
             marksTotal = numberOrNull(item, "marksTotal"),
             doneAt = if (item.has("doneAt")) LocalDateTime.parse(item.getString("doneAt")) else null,
+            isMissed = item.optBoolean("isMissed"), // false in files from before version 1.6.4
         )
     }
 
@@ -202,9 +205,10 @@ fun appDataFromJson(text: String): AppData {
     // Files from before version 1.5 have no check-ins, so they start with the normal four
     val checkInsJson = json.optJSONArray("checkIns")
     val checkIns = if (checkInsJson == null) ReminderSettings().checkIns else (0 until checkInsJson.length()).map { index ->
-        val item = checkInsJson.getJSONObject(index)
-        CheckIn(LocalTime.parse(item.getString("time")), item.getBoolean("isOn"))
+        checkInFromJson(checkInsJson.getJSONObject(index))
     }
+    val overdueJson = json.optJSONObject("overdueReminder")
+    val overdue = if (overdueJson == null) ReminderSettings().overdue else checkInFromJson(overdueJson)
 
     val classLeadTimesJson = json.optJSONArray("classLeadTimes")
     val classLeadTimes = if (classLeadTimesJson == null) {
@@ -236,6 +240,7 @@ fun appDataFromJson(text: String): AppData {
             weeklyDay = DayOfWeek.valueOf(json.getString("weeklyDay")),
             weeklyTime = LocalTime.parse(json.getString("weeklyTime")),
             checkIns = checkIns,
+            overdue = overdue,
         ),
         look = AppLook.valueOf(json.getString("look")),
         lastScheduleCheck = if (json.has("lastScheduleCheck")) {
@@ -245,6 +250,12 @@ fun appDataFromJson(text: String): AppData {
         },
     )
 }
+
+private fun checkInToJson(checkIn: CheckIn): JSONObject =
+    JSONObject().put("time", checkIn.time.toString()).put("isOn", checkIn.isOn)
+
+private fun checkInFromJson(item: JSONObject): CheckIn =
+    CheckIn(LocalTime.parse(item.getString("time")), item.getBoolean("isOn"))
 
 /** Files saved by version 1.0 have no marks, so a missing number becomes null. */
 private fun numberOrNull(item: JSONObject, name: String): Double? =

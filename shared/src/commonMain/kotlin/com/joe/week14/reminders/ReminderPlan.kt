@@ -19,9 +19,13 @@ import com.joe.week14.logic.deadlineJoke
 import com.joe.week14.logic.deadlinesToRemind
 import com.joe.week14.logic.dueSentence
 import com.joe.week14.logic.nextCheckIn
+import com.joe.week14.logic.nextOverdueReminder
 import com.joe.week14.logic.nextReminders
 import com.joe.week14.logic.nextWakeUp
 import com.joe.week14.logic.nextWeeklyReminder
+import com.joe.week14.logic.overdueMessage
+import com.joe.week14.logic.overdueTitle
+import com.joe.week14.logic.overdueWork
 import com.joe.week14.logic.reminderTimes
 import com.joe.week14.logic.routeName
 import com.joe.week14.logic.soonSentence
@@ -34,7 +38,7 @@ import com.joe.week14.time.minusSeconds
 // It must give the iPhone all the finished reminders before, and the iPhone keeps at most 64 of them.
 // So every time something changes, this file writes the next reminders again.
 
-enum class ReminderKind { DEADLINE, CLASS, BUS, CHECK_IN, WEEKLY, OPEN_APP }
+enum class ReminderKind { DEADLINE, CLASS, BUS, CHECK_IN, OVERDUE, WEEKLY, OPEN_APP }
 
 /** One finished notification, and when it must show. */
 data class PlannedReminder(
@@ -92,6 +96,7 @@ private fun remindersAt(data: AppData, at: LocalDateTime): List<PlannedReminder>
     for (upcoming in busesToRemind(data, justBefore, at)) reminders += busReminder(upcoming, at, data)
     if (nextWeeklyReminder(data, justBefore) == at) reminders += weeklyReminder(data, at)
     if (nextCheckIn(data, justBefore) == at) reminders += checkInReminder(data, at)
+    if (nextOverdueReminder(data, justBefore) == at) reminders += overdueReminder(data, at)
     return reminders
 }
 
@@ -104,6 +109,7 @@ fun testReminders(data: AppData, now: LocalDateTime): List<PlannedReminder> {
         next.classes?.let { (upcoming, at) -> classReminder(upcoming, at, data) },
         next.bus?.let { (upcoming, at) -> busReminder(upcoming, at, data) },
         checkInAt?.let { checkInReminder(data, it) },
+        if (data.reminders.overdue.isOn && overdueWork(data, now).isNotEmpty()) overdueReminder(data, now) else null,
     )
     return reminders.ifEmpty { listOf(weeklyReminder(data, now)) }
 }
@@ -166,6 +172,12 @@ private fun checkInReminder(data: AppData, at: LocalDateTime) = reminder(
     facts = checkInMessage(data, at),
     joke = if (data.reminders.isFunny) checkInJoke(at) else "",
 )
+
+/** One reminder for all late work together. It has no joke, because late work is not funny. */
+private fun overdueReminder(data: AppData, at: LocalDateTime): PlannedReminder {
+    val late = overdueWork(data, at)
+    return reminder(ReminderKind.OVERDUE, number = 0, at, overdueTitle(late, at), overdueMessage(late, at), joke = "")
+}
 
 /** The facts always come first, so a reminder is clear even when the joke is cut off. */
 private fun reminder(kind: ReminderKind, number: Int, at: LocalDateTime, title: String, facts: String, joke: String) =

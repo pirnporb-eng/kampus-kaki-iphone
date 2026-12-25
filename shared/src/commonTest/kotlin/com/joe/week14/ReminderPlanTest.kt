@@ -96,6 +96,17 @@ class ReminderPlanTest {
     }
 
     @Test
+    fun lateWorkRingsOnceADayUntilItIsTicked() {
+        val essay = Deadline(9, "Essay", "MAT102", DeadlineType.ASSIGNMENT, now.plusDays(-1))
+        val data = AppData(Semester(monday), listOf(essay), reminders = ReminderSettings(checkIns = emptyList()))
+        val late = planReminders(data, now).filter { it.kind == ReminderKind.OVERDUE }
+        assertEquals(listOf(0L, 1L, 2L).map { monday.plusDays(it).atTime(18, 0) }, late.take(3).map { it.at })
+        assertEquals(listOf("Essay is 1 day late", "Essay is 2 days late"), late.take(2).map { it.title })
+        val done = data.copy(deadlines = listOf(essay.copy(isDone = true)))
+        assertFalse(planReminders(done, now).any { it.kind == ReminderKind.OVERDUE })
+    }
+
+    @Test
     fun testButtonUsesTheRealWords() {
         val test = testReminders(busyWeek, now)
         assertEquals(
