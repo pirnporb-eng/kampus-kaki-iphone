@@ -2,7 +2,6 @@ package com.joe.week14.reminders
 
 import com.joe.week14.data.AppData
 import com.joe.week14.data.Deadline
-import com.joe.week14.data.isExam
 import com.joe.week14.logic.BusType
 import com.joe.week14.logic.UpcomingBus
 import com.joe.week14.logic.UpcomingClass
@@ -10,14 +9,16 @@ import com.joe.week14.logic.busJoke
 import com.joe.week14.logic.busSentence
 import com.joe.week14.logic.busTypeOf
 import com.joe.week14.logic.busesToRemind
+import com.joe.week14.logic.checkInExtra
 import com.joe.week14.logic.checkInJoke
 import com.joe.week14.logic.checkInMessage
 import com.joe.week14.logic.checkInTitle
 import com.joe.week14.logic.classJoke
 import com.joe.week14.logic.classesToRemind
 import com.joe.week14.logic.deadlineJoke
+import com.joe.week14.logic.deadlineMessage
+import com.joe.week14.logic.deadlineTitle
 import com.joe.week14.logic.deadlinesToRemind
-import com.joe.week14.logic.dueSentence
 import com.joe.week14.logic.nextCheckIn
 import com.joe.week14.logic.nextOverdueReminder
 import com.joe.week14.logic.nextReminders
@@ -91,11 +92,19 @@ fun planReminders(data: AppData, now: LocalDateTime): List<PlannedReminder> {
 private fun remindersAt(data: AppData, at: LocalDateTime): List<PlannedReminder> {
     val justBefore = at.minusSeconds(1)
     val reminders = mutableListOf<PlannedReminder>()
-    for (deadline in deadlinesToRemind(data, justBefore, at)) reminders += deadlineReminder(deadline, at, data)
+
+    // Deadlines at the same moment share one notification, and a check-in at that moment joins in
+    val deadlines = deadlinesToRemind(data, justBefore, at)
+    val isCheckIn = nextCheckIn(data, justBefore) == at
+    if (deadlines.isNotEmpty()) {
+        reminders += deadlineReminder(deadlines, at, data, withCheckIn = isCheckIn)
+    } else if (isCheckIn) {
+        reminders += checkInReminder(data, at)
+    }
+
     for (upcoming in classesToRemind(data, justBefore, at)) reminders += classReminder(upcoming, at, data)
     for (upcoming in busesToRemind(data, justBefore, at)) reminders += busReminder(upcoming, at, data)
     if (nextWeeklyReminder(data, justBefore) == at) reminders += weeklyReminder(data, at)
-    if (nextCheckIn(data, justBefore) == at) reminders += checkInReminder(data, at)
     if (nextOverdueReminder(data, justBefore) == at) reminders += overdueReminder(data, at)
     return reminders
 }
@@ -105,7 +114,7 @@ fun testReminders(data: AppData, now: LocalDateTime): List<PlannedReminder> {
     val next = nextReminders(data, now)
     val checkInAt = nextCheckIn(data, now)
     val reminders = listOfNotNull(
-        next.deadline?.let { (deadline, at) -> deadlineReminder(deadline, at, data) },
+        next.deadlines?.let { (deadlines, at) -> deadlineReminder(deadlines, at, data, withCheckIn = false) },
         next.classes?.let { (upcoming, at) -> classReminder(upcoming, at, data) },
         next.bus?.let { (upcoming, at) -> busReminder(upcoming, at, data) },
         checkInAt?.let { checkInReminder(data, it) },
@@ -118,16 +127,22 @@ fun simpleTestReminder(now: LocalDateTime) = PlannedReminder(
     "simple", ReminderKind.DEADLINE, now, "Reminders are working", "Your deadline reminders will look like this.",
 )
 
-private fun deadlineReminder(deadline: Deadline, at: LocalDateTime, data: AppData): PlannedReminder {
-    val courseText = if (deadline.course.isBlank()) "" else " (${deadline.course})"
-    return reminder(
-        kind = ReminderKind.DEADLINE,
-        number = deadline.id,
-        at = at,
-        title = "${deadline.type.label}: ${deadline.title}$courseText",
-        facts = dueSentence(at, deadline.dueAt, deadline.type.isExam),
-        joke = if (data.reminders.isFunny) deadlineJoke(deadline, at) else "",
-    )
+/** One notification for all [deadlines] that ring together. [withCheckIn] adds what a check-in would say. */
+private fun deadlineReminder(
+    deadlines: List<Deadline>,
+    at: LocalDateTime,
+    data: AppData,
+    withCheckIn: Boolean,
+): PlannedReminder {
+    val first = deadlines.minBy { it.dueAt }
+    val facts = deadlineMessage(deadlines, at)
+    val extra = if (withCheckIn) checkInExtra(data, at) else ""
+    val text = when {
+        deadlines.size > 1 -> listOf(facts, extra).filter { it.isNotEmpty() }.joinToString("\n")
+        extra.isNotEmpty() -> "$facts. $extra"
+        else -> withJoke(facts, if (data.reminders.isFunny) deadlineJoke(first, at) else "")
+    }
+    return PlannedReminder("${ReminderKind.DEADLINE}-${first.id}-$at", ReminderKind.DEADLINE, at, deadlineTitle(deadlines), text)
 }
 
 private fun classReminder(upcoming: UpcomingClass, at: LocalDateTime, data: AppData): PlannedReminder {
@@ -179,12 +194,15 @@ private fun overdueReminder(data: AppData, at: LocalDateTime): PlannedReminder {
     return reminder(ReminderKind.OVERDUE, number = 0, at, overdueTitle(late, at), overdueMessage(late, at), joke = "")
 }
 
-/** The facts always come first, so a reminder is clear even when the joke is cut off. */
 private fun reminder(kind: ReminderKind, number: Int, at: LocalDateTime, title: String, facts: String, joke: String) =
     PlannedReminder(
         id = "$kind-$number-$at",
         kind = kind,
         at = at,
         title = title,
-        text = if (joke.isEmpty()) facts else "$facts. $joke".replace("..", "."),
+        text = withJoke(facts, joke),
     )
+
+/** The facts always come first, so a reminder is clear even when the joke is cut off. */
+private fun withJoke(facts: String, joke: String): String =
+    if (joke.isEmpty()) facts else "$facts. $joke".replace("..", ".")

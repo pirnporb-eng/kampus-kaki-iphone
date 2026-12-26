@@ -6,3 +6,4 @@ DerivedData/
 .DS_Store
 out/
 iosApp/Info.plist
+iosApp/Resources/GoogleService-Info.plist

@@ -115,4 +115,18 @@ class ReminderPlanTest {
         )
         assertFalse(testReminders(AppData(), now).isEmpty())
     }
+
+    @Test
+    fun deadlinesAndACheckInAtTheSameTimeShareOneNotification() {
+        val midnight = monday.plusDays(4).atTime(0, 0)
+        val data = AppData(
+            semester = Semester(monday),
+            deadlines = listOf(farQuiz.copy(id = 1, dueAt = midnight), farQuiz.copy(id = 2, title = "Quiz 2", dueAt = midnight)),
+            reminders = ReminderSettings(leadTimes = setOf(LeadTime.ONE_DAY)),
+        )
+        val tenPm = monday.plusDays(2).atTime(22, 0) // the check-in time, and where a midnight reminder moves to
+        val reminder = planReminders(data, now).single { it.at == tenPm }
+        assertEquals("2 deadlines coming up", reminder.title)
+        assertTrue(reminder.text.lines().last().startsWith("No classes tomorrow"), reminder.text)
+    }
 }

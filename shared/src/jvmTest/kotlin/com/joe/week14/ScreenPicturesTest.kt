@@ -125,7 +125,9 @@ class ScreenPicturesTest {
         example.copy(deadlines = example.deadlines + Deadline(6, "Tutorial 4", "DITP 1113", DeadlineType.ASSIGNMENT, now.minusDays(2))),
         "overdue",
     ) { pretend ->
-        picture("overdue-1-card")
+        onNodeWithText("Tutorial 4").performClick()
+        settle()
+        picture("overdue-1-list")
         onNodeWithText("Missed it").performClick()
         settle()
         picture("overdue-2-question")
