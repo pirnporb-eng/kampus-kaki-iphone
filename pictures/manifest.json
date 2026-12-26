@@ -1,0 +1,95 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "88CCFD90-6C0B-4E55-AF9D-9F63785494BB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "4 Marks_0_12E1DC31-91A0-45A8-A795-0A975D2433F4.png",
+        "timestamp" : 1798292714.331
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "8D6494DD-0974-4379-B54A-BEAAFB6DF2FD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "4 Bus_0_6961E177-69BF-4D80-B525-FB2AB204C9A7.png",
+        "timestamp" : 1798292708.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "4B4F315E-F027-4352-800A-9A7336D2A200.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "4 Timetable_0_DEE8FE15-AE8A-4C33-955F-F5DD9D4B4407.png",
+        "timestamp" : 1798292701.707
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "82C9EAED-DDDB-4B5A-AA2C-E6F1A0D149AC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "3 add deadline_0_5DF44189-2A41-432B-8A3C-58172E654A32.png",
+        "timestamp" : 1798292695.063
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "DD6C6C08-6895-4D12-8C1E-E5E9426D85D3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "2 home_0_03E5C5D1-7447-493E-B51F-4B4AA4A21265.png",
+        "timestamp" : 1798292692.954
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "1F40E42C-32AE-4107-B476-B31B2A662864.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "1 setup_0_1412C0DE-E14A-4A88-B030-875CC1BA2681.png",
+        "timestamp" : 1798292682.187
+      }
+    ],
+    "testIdentifier" : "WalkThroughTest/test1FirstDay()",
+    "testIdentifierURL" : "test://com.apple.xcode/KampusKaki/WalkThrough/WalkThroughTest/test1FirstDay"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "63CE9ED0-2845-4376-B636-E25E90A57C79.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "7 reminder_0_25294794-E8E4-4B2E-8F9E-518F63EA7825.png",
+        "timestamp" : 1798292739.383
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "07AA5CC2-5EFE-41F6-8B81-8EE4081E07C4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "6 reminder button_0_FB960E93-E097-41FC-A40A-F9B17BBFEA55.png",
+        "timestamp" : 1798292728.173
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E532DC3C-15C7-4959-93EC-4FB8FC0D4585",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "01F27018-41F2-4BF8-BAB7-CFFAC118D482.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "5 settings_0_101C1FB9-6B83-46AF-BBE0-FDBCFF11C672.png",
+        "timestamp" : 1798292721.096
+      }
+    ],
+    "testIdentifier" : "WalkThroughTest/test2ReminderComesWhenTheAppIsClosed()",
+    "testIdentifierURL" : "test://com.apple.xcode/KampusKaki/WalkThrough/WalkThroughTest/test2ReminderComesWhenTheAppIsClosed"
+  }
+]
