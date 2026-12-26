@@ -2,7 +2,7 @@
 name: Build iPhone app
 on: workflow_dispatch
 permissions:
-  contents: write # to save the finished app on the "downloads" branch
+  contents: write # to save the finished app on the "build-output" branch
 
 jobs:
   build:
@@ -52,12 +52,12 @@ jobs:
       - name: Collect the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path out/result.xcresult --output-path out/files/pictures || true
-      - name: Save the app and the pictures on the "downloads" branch
+      - name: Save the app and the pictures on the "build-output" branch
         if: always()
         run: |
           cd out/files
-          git init -q -b downloads
+          git init -q -b build-output
           git add .
           git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
             commit -qm "Build ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" downloads
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" build-output

@@ -1,23 +1,35 @@
 # Kampus Kaki for iPhone
 
-The same app as on Android, made from the same Kotlin code.
+A student planner for deadlines, classes, campus buses and marks, over a 14-week semester.
+It has the same screens as the Android app and syncs with it through your Google account.
 
-| Folder | What is in it |
+<img src="docs/screenshots/2-home.png" width="200"> <img src="docs/screenshots/3-add-deadline.png" width="200"> <img src="docs/screenshots/4-bus.png" width="200"> <img src="docs/screenshots/7-reminder.png" width="200">
+
+## Install
+
+Download `KampusKaki-1.6.6-google-login.ipa` from the [downloads branch](../../tree/downloads) and follow [INSTALL.md](INSTALL.md).
+Needs iOS 17 or later. On iPad it runs as an iPhone app.
+
+## Project layout
+
+Kotlin and Compose Multiplatform, with a small Swift app around it.
+
+| Folder | Contents |
 | --- | --- |
-| `shared/src/commonMain` | Everything both phones could share: the screens (`ui`), the rules (`logic`), saving (`data`) and sync (`sync`) |
-| `shared/src/iosMain` | What only an iPhone has: its notifications, files, Keychain and sign-in sheet |
-| `iosApp` | A little Swift that opens the window, the icon, and a test that uses the app |
-| `shared/src/commonTest`, `jvmTest` | The tests |
+| `shared/src/commonMain` | Screens (`ui`), rules (`logic`), storage (`data`), reminders and sync |
+| `shared/src/iosMain` | Notifications, files, Keychain and the sign-in sheet |
+| `iosApp` | Swift entry point, app icon and UI test |
+| `shared/src/commonTest`, `jvmTest` | Tests |
 
-## What is different from Android
+## Differences from Android
 
-- An iPhone app cannot wake up for each reminder. It gives the iPhone up to 60 finished reminders in advance
-  (`reminders/ReminderPlan.kt`), and plans the next ones each time the app opens.
-- Online sync talks to Firebase through its web addresses (`sync/Account.kt`, `sync/OnlineCopy.kt`).
-  It needs `iosApp/Resources/GoogleService-Info.plist`. Without it, the app works but does not sync.
+- iOS keeps at most 64 scheduled notifications. The app schedules the next 60 and refreshes them when it opens (`ReminderPlan.kt`).
+- Sync uses the Firebase REST API instead of the SDK (`Account.kt`, `OnlineCopy.kt`).
 
-## Test and build
+## Build
 
-- On any computer: `./gradlew :shared:jvmTest`. Pictures of the screens go to `shared/build/pictures`.
-- The iPhone app needs a Mac. On GitHub, open **Actions**, choose **Build iPhone app** and press **Run workflow**.
-  The branch `downloads` then has `KampusKaki.ipa` (for a real iPhone, with Sideloadly) and `KampusKaki-simulator.zip` (for Appetize).
+- Tests, on any computer: `./gradlew :shared:jvmTest`
+- App: run **Build iPhone app** under Actions. The unsigned `.ipa` and the simulator build go to the `build-output` branch.
+- Google sign-in needs `GoogleService-Info.plist` from Firebase in `iosApp/Resources`. It is not in this repository. Without it the app works, but does not sync.
+
+See [CHANGELOG.md](CHANGELOG.md) for changes.
