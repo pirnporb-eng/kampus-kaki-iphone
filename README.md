@@ -20,4 +20,4 @@ The same app as on Android, made from the same Kotlin code.
 
 - On any computer: `./gradlew :shared:jvmTest`. Pictures of the screens go to `shared/build/pictures`.
 - The iPhone app needs a Mac. On GitHub, open **Actions**, choose **Build iPhone app** and press **Run workflow**.
-  It gives `KampusKaki.ipa` (for a real iPhone, with Sideloadly) and `KampusKaki-simulator.zip` (for Appetize).
+  The branch `downloads` then has `KampusKaki.ipa` (for a real iPhone, with Sideloadly) and `KampusKaki-simulator.zip` (for Appetize).

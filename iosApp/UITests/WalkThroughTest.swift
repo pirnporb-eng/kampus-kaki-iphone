@@ -51,14 +51,17 @@ final class WalkThroughTest: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
         settings.tap()
         let test = app.buttons["Real reminder in 10 seconds"]
-        XCTAssertTrue(test.waitForExistence(timeout: 10))
-        for _ in 0..<15 where !test.isHittable { app.swipeUp() }
+        sleep(1)
         picture("5 settings")
+        // The list only makes the rows on the screen, so the button does not exist before it is scrolled to
+        for _ in 0..<20 where !(test.exists && test.isHittable) { app.swipeUp() }
+        XCTAssertTrue(test.exists)
+        picture("6 reminder button")
         test.tap()
         XCUIDevice.shared.press(.home)
         let banner = phone.descendants(matching: .any).matching(identifier: "NotificationShortLookView").firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 30))
-        picture("6 reminder")
+        picture("7 reminder")
     }
 
     private func picture(_ name: String) {

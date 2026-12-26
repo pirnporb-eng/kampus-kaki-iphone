@@ -2,7 +2,7 @@
 name: Build iPhone app
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write # to save the finished app on the "downloads" branch
 
 jobs:
   build:
@@ -52,9 +52,12 @@ jobs:
       - name: Collect the pictures
         if: always()
         run: xcrun xcresulttool export attachments --path out/result.xcresult --output-path out/files/pictures || true
-      - uses: actions/upload-artifact@v4
+      - name: Save the app and the pictures on the "downloads" branch
         if: always()
-        with:
-          name: kampus-kaki
-          path: out/files
-          retention-days: 7
+        run: |
+          cd out/files
+          git init -q -b downloads
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Build ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" downloads
