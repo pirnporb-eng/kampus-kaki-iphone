@@ -13,11 +13,33 @@
   <style>
     html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #EEF2F7; }
     #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 18px system-ui; color: #1F3A5F; }
+    #install { position: fixed; inset: 0; z-index: 1; overflow: auto; padding: 48px 24px; background: #EEF2F7; color: #1F3A5F; font: 18px/1.5 system-ui; }
+    #install[hidden] { display: none; }
+    #install img { width: 88px; border-radius: 20px; }
+    #install h1 { margin: 16px 0 8px; font-size: 28px; }
+    #install li { margin: 12px 0; }
+    #install button { border: 0; padding: 12px 0; background: none; color: inherit; font: inherit; text-decoration: underline; }
   </style>
 </head>
 <body>
   <div id="app"></div>
   <div id="loading">Opening Kampus Kaki...</div>
+  <div id="install" hidden>
+    <img src="icon-180.png" alt="">
+    <h1>Add Kampus Kaki to your Home Screen</h1>
+    <p>Then it opens like an app and can send you reminders.</p>
+    <ol>
+      <li>Tap the <b>Share</b> button in Safari.</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open <b>Kampus Kaki</b> from your Home Screen and set it up there.</li>
+    </ol>
+    <button type="button" onclick="document.getElementById('install').hidden = true">Look around in the browser first</button>
+  </div>
+  <script src="reminders.js"></script>
+  <script>
+    // The Home Screen app does not share its data with Safari, so tell iPhone users before they type anything
+    document.getElementById('install').hidden = !window.kakiReminders.needsHomeScreen();
+  </script>
   <script src="kampus-kaki.js"></script>
 </body>
 </html>

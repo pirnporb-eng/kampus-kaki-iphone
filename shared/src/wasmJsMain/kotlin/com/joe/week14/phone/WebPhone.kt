@@ -3,9 +3,6 @@
 package com.joe.week14.phone
 
 import com.joe.week14.json.JSONObject
-import com.joe.week14.reminders.PhoneProblem
-import com.joe.week14.reminders.PlannedReminder
-import com.joe.week14.reminders.ReminderKind
 import com.joe.week14.sync.INTERNET_CHECK_ADDRESS
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -13,7 +10,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.js.ExperimentalWasmJsInterop
 
-// What the browser has in place of the iPhone's files, internet and notifications.
+// What the browser has in place of the iPhone's files and internet. The notifications are in WebNotifications.kt.
 
 private fun readItem(name: String): String? = js("localStorage.getItem(name)")
 private fun writeItem(name: String, text: String): Unit = js("localStorage.setItem(name, text)")
@@ -44,16 +41,6 @@ class WebFiles : Files {
     override fun read(name: String): String? = readItem("file/$name")
     override fun write(name: String, text: String) = writeItem("file/$name", text)
     override fun delete(name: String) = removeItem("file/$name")
-}
-
-/** A website cannot plan reminders by itself. That needs a server, which is not made yet. */
-class WebNotifications : PhoneNotifications {
-    override suspend fun askPermission() = Unit
-    override suspend fun areAllowed(): Boolean = true
-    override fun plan(reminders: List<PlannedReminder>) = Unit
-    override fun showSoon(reminders: List<PlannedReminder>, seconds: Int) = Unit
-    override fun removeShown(kind: ReminderKind?) = Unit
-    override suspend fun findProblems() = listOf(PhoneProblem("Reminders do not work in the web app yet."))
 }
 
 /** Sends questions to web addresses with the browser's own "fetch". Everything goes over https. */

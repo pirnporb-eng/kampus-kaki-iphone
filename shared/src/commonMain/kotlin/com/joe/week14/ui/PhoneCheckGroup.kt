@@ -8,12 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.joe.week14.reminders.MAX_PLANNED
 import com.joe.week14.reminders.PhoneProblem
 
 /** The "Will reminders ring?" part of Settings: each problem has a button to the right phone page. */
 @Composable
-fun PhoneCheckGroup(problems: List<PhoneProblem>, onFix: () -> Unit) {
+fun PhoneCheckGroup(problems: List<PhoneProblem>, howItWorks: String, onFix: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     if (problems.isEmpty()) {
         Text("Yes. Nothing on this phone is blocking them.", fontWeight = FontWeight.Bold)
@@ -25,8 +24,7 @@ fun PhoneCheckGroup(problems: List<PhoneProblem>, onFix: () -> Unit) {
         }
     }
     Text(
-        "The iPhone keeps the next $MAX_PLANNED reminders. Open Kampus Kaki every few days so new ones are added. " +
-            "Also check that Silent Mode and Focus are off.",
+        howItWorks,
         color = colors.onSurfaceVariant,
     )
     Text(

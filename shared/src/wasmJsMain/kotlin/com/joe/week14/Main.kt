@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlin.js.ExperimentalWasmJsInterop
 
 private fun removeLoadingText(): Unit = js("document.getElementById('loading')?.remove()")
+private fun saveReminders(): Unit = js("window.kakiReminders.saveNow()")
 private fun websiteAddress(): String = js("window.location.origin + '/'")
 private fun onVisibleChange(listener: (Boolean) -> Unit): Unit =
     js("document.addEventListener('visibilitychange', () => listener(!document.hidden))")
@@ -28,14 +29,21 @@ fun main() {
     scope.launch {
         val web = BrowserWeb()
         val phone = Phone(
-            WebFiles(), WebNotifications(), web, BrowserSecrets(), BrowserSignInPage(), readFirebaseProject(web),
+            WebFiles(), WebNotifications(scope), web, BrowserSecrets(), BrowserSignInPage(), readFirebaseProject(web),
         )
         val model = AppModel(phone, scope)
-        onVisibleChange { isVisible -> if (isVisible) model.onAppOpened() else model.onAppLeft() }
+        onVisibleChange { isVisible -> 
+            if (isVisible) {
+                model.onAppOpened()
+            } else {
+                saveReminders()
+                model.onAppLeft()
+            }
+        }
         removeLoadingText()
         ComposeViewport(viewportContainerId = "app") {
             Week14Theme(model.data.look, model.background) {
-                Week14App(viewModel = model, onOpenNotificationSettings = {})
+                Week14App(viewModel = model, onOpenNotificationSettings = model::askForNotifications)
             }
         }
     }

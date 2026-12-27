@@ -252,7 +252,7 @@ private fun MainScreens(
                 onBackgroundChange = viewModel::chooseBackground,
                 onTestNotification = viewModel::sendTestNotification,
                 onRealTest = viewModel::sendRealTest,
-                phoneCheckGroup = { PhoneCheckGroup(viewModel.phoneProblems, onOpenNotificationSettings) },
+                phoneCheckGroup = { PhoneCheckGroup(viewModel.phoneProblems, viewModel.howRemindersWork, onOpenNotificationSettings) },
                 syncGroup = {
                     SyncGroup(
                         canSync = viewModel.canSync,

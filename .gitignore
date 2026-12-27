@@ -7,3 +7,4 @@ DerivedData/
 out/
 iosApp/Info.plist
 iosApp/Resources/GoogleService-Info.plist
+node_modules/

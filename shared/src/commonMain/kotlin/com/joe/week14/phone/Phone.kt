@@ -1,5 +1,6 @@
 package com.joe.week14.phone
 
+import com.joe.week14.reminders.MAX_PLANNED
 import com.joe.week14.reminders.PhoneProblem
 import com.joe.week14.reminders.PlannedReminder
 import com.joe.week14.reminders.ReminderKind
@@ -25,6 +26,11 @@ interface Files {
 }
 
 interface PhoneNotifications {
+    /** Tells the student in Settings what the app needs to keep reminding. */
+    val howItWorks: String
+        get() = "The iPhone keeps the next $MAX_PLANNED reminders. Open Kampus Kaki every few days so new ones are added. " +
+            "Also check that Silent Mode and Focus are off."
+
     /** Asks the student. The phone only shows this question once. */
     suspend fun askPermission()
     suspend fun areAllowed(): Boolean

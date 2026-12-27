@@ -86,6 +86,8 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
     var signInMessage by mutableStateOf<String?>(null)
         private set
 
+    val howRemindersWork: String = phone.notifications.howItWorks
+
     /** What can stop reminders from ringing, for the check in Settings. */
     var phoneProblems by mutableStateOf(emptyList<PhoneProblem>())
         private set
