@@ -1,7 +1,14 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "outputDirectory": ".",
+  "outputDirectory": "public",
+  "functions": {
+    "api/send.js": { "maxDuration": 60, "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+  },
+  "schedules": {
+    "send-reminders": { "schedule": "*/15 * * * *", "function": "api/send" }
+  },
   "headers": [
     { "source": "/(.*)\\.wasm", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
