@@ -7,8 +7,11 @@
 - Google sign-in and sync with the Android and iPhone apps
 - Reminders with web push, after adding the app to the Home Screen
 
+### Fixed
+- White screen on iPad
+
 ### Known limits
-- Not tested on a physical iPhone or iPad yet
+- Tested on an iPad with iPadOS 26, not on an iPhone yet
 - Reminders need the internet and can be up to 30 minutes late
 
 ## 1.6.6
