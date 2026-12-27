@@ -1,0 +1,19 @@
+name: Web app on a simulated iPad
+on: { push: { branches: [ipad-test] } }
+permissions: { contents: write }
+jobs:
+  ipad:
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: web, path: site }
+      - run: bash run.sh ${{ matrix.mac }}
+      - name: Save
+        if: always()
+        run: |
+          cd out && git init -q -b ipad-result-${{ matrix.mac }} && git add . 
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm result
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ipad-result-${{ matrix.mac }}
