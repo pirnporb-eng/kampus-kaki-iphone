@@ -129,7 +129,13 @@ fun HomeScreen(
 
     val listState = rememberLazyListState()
     val isHeaderVisible by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    StatusBarIcons(areWhite = isHeaderVisible || LocalIsDark.current)
+    val pageColor = MaterialTheme.colorScheme.background
+    StatusBarIcons(
+        areWhite = isHeaderVisible || LocalIsDark.current,
+        color = if (isHeaderVisible) headerTopColor(now) else pageColor,
+        isDarkAfter = LocalIsDark.current,
+        colorAfter = pageColor,
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0), // the coloured header goes up behind the status bar

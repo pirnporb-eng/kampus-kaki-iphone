@@ -4,6 +4,7 @@ package com.joe.week14
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.ComposeViewport
 import com.joe.week14.json.JSONObject
 import com.joe.week14.phone.BrowserSecrets
@@ -13,14 +14,22 @@ import com.joe.week14.phone.FirebaseProject
 import com.joe.week14.phone.Phone
 import com.joe.week14.phone.WebFiles
 import com.joe.week14.phone.WebNotifications
+import com.joe.week14.ui.StatusBar
 import com.joe.week14.ui.Week14App
 import com.joe.week14.ui.Week14Theme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.math.roundToInt
 
 private fun removeLoadingText(): Unit = js("document.getElementById('loading')?.remove()")
 private fun saveReminders(): Unit = js("window.kakiReminders.saveNow()")
+/** An iPhone colours the bar with the clock like the page. Without a colour it blurs the top of the page. */
+private fun colorStatusBar(color: String): Unit = js("""{
+    document.getElementById('app').style.backgroundColor = color;
+    document.documentElement.style.backgroundColor = color;
+    document.querySelector('meta[name=theme-color]').content = color;
+}""")
 private fun websiteAddress(): String = js("window.location.origin + '/'")
 private fun onVisibleChange(listener: (Boolean) -> Unit): Unit =
     js("document.addEventListener('visibilitychange', () => listener(!document.hidden))")
@@ -41,6 +50,8 @@ fun main() {
                 model.onAppLeft()
             }
         }
+        StatusBar.isAbovePage = true
+        StatusBar.onChange = { colorStatusBar(cssText(StatusBar.color)) }
         ComposeViewport(viewportContainerId = "app") {
             Week14Theme(model.data.look, model.background) {
                 LaunchedEffect(Unit) { removeLoadingText() } // only when the screens are really there
@@ -48,6 +59,12 @@ fun main() {
             }
         }
     }
+}
+
+/** Such as "rgb(27 85 165)". */
+private fun cssText(color: Color): String {
+    val (red, green, blue) = listOf(color.red, color.green, color.blue).map { (it * 255).roundToInt() }
+    return "rgb($red $green $blue)"
 }
 
 /** Reads firebase-config.json, which Firebase gives for a website. Null when the website was made without it. */

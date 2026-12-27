@@ -35,8 +35,9 @@ fun Week14Theme(look: AppLook, background: Background, content: @Composable () -
         Background.DARK -> true
     }
     CompositionLocalProvider(LocalIsDark provides isDark) {
-        StatusBarIcons(areWhite = isDark) // the home screen asks for its own colour
-        MaterialTheme(colorsFor(look, isDark), typography = tightTypography, content = content)
+        val colors = colorsFor(look, isDark)
+        StatusBarIcons(isDark, colors.background, isDark, colors.background) // the home screen asks for its own colour
+        MaterialTheme(colors, typography = tightTypography, content = content)
     }
 }
 

@@ -75,6 +75,9 @@ private fun skyColors(hour: Int): Pair<Color, Color> = when (hour) {
     else -> Color(0xFF0F1738) to Color(0xFF3A2C73)      // night
 }
 
+/** The colour at the very top of the home screen. */
+fun headerTopColor(now: LocalDateTime): Color = skyColors(now.hour).first
+
 /** The top of the home screen: the week ring, the mascot, the next final and the busy weeks. */
 @Composable
 fun WeekHeader(
@@ -97,6 +100,7 @@ fun WeekHeader(
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
             .background(Brush.linearGradient(listOf(skyTop, skyBottom)))
+            .then(if (StatusBar.isAbovePage) Modifier.background(fadeFrom(skyTop)) else Modifier)
             .statusBarsPadding()
             .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -127,6 +131,13 @@ fun WeekHeader(
         }
         WeekBars(semester, deadlines, today)
     }
+}
+
+/** The bar above a web page has only one colour. This makes it flow into the two colours of the header. */
+@Composable
+private fun fadeFrom(color: Color): Brush {
+    val height = with(LocalDensity.current) { 72.dp.toPx() }
+    return Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), endY = height)
 }
 
 /** The logo, the app's name and "Welcome, Joe". Tapping it changes the name. */
