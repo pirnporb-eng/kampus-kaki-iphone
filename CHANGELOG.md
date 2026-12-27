@@ -1,5 +1,16 @@
 # Changelog
 
+## Web app, 27 December 2026
+
+### Added
+- Web version for iPhone and iPad at https://kampus-kaki.vercel.app
+- Google sign-in and sync with the Android and iPhone apps
+- Reminders with web push, after adding the app to the Home Screen
+
+### Known limits
+- Not tested on a physical iPhone or iPad yet
+- Reminders need the internet and can be up to 30 minutes late
+
 ## 1.6.6
 
 First iPhone version, matching Android 1.6.6.
