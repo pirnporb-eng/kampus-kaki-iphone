@@ -16,6 +16,11 @@ kotlin {
     }
     // Only for testing the logic and drawing the screens on a computer without a Mac
     jvm()
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser { commonWebpackConfig { outputFileName = "kampus-kaki.js" } }
+        binaries.executable()
+    }
     jvmToolchain(21)
 
     sourceSets {
