@@ -1,0 +1,6 @@
+name: T
+options: { bundleIdPrefix: com.test, deploymentTarget: { iOS: "18.0" } }
+targets:
+  Host: { type: application, platform: iOS, sources: [App], info: { path: I.plist, properties: { UILaunchScreen: {} } }, settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.test.host } } }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UITests], dependencies: [{ target: Host }], settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.test.ui } } }
+schemes: { Host: { build: { targets: { Host: all } }, test: { targets: [UI] } } }
