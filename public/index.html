@@ -7,11 +7,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Kampus Kaki">
+  <meta name="theme-color" content="#EEF2F7">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-180.png">
   <link rel="apple-touch-icon" href="icon-180.png">
   <style>
-    html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #EEF2F7; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #EEF2F7; }
+    /* An iPhone only colours the bar with the clock when a fixed box with a colour is at the top (iOS 26 and later) */
+    #app { position: fixed; inset: 0; background: #EEF2F7; }
     #loading { position: fixed; inset: 0; z-index: 2; display: grid; background: #EEF2F7; place-items: center; padding: 24px; text-align: center; font: 18px system-ui; color: #1F3A5F; }
     #install { position: fixed; inset: 0; z-index: 1; overflow: auto; padding: 48px 24px; background: #EEF2F7; color: #1F3A5F; font: 18px/1.5 system-ui; }
     #install[hidden] { display: none; }
