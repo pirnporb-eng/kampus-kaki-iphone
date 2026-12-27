@@ -3,7 +3,8 @@ on: { push: { branches: [ipad-test] } }
 permissions: { contents: write }
 jobs:
   phone:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -15,6 +16,6 @@ jobs:
         if: always()
         run: |
           mkdir -p out; xcrun xcresulttool export attachments --path out/r.xcresult --output-path out/pictures; rm -rf out/r.xcresult
-          cd out && git init -q -b iphone-result && git add . 
+          cd out && git init -q -b iphone-result-${{ matrix.mac }} && git add . 
           git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm result
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" iphone-result
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" iphone-result-${{ matrix.mac }}
