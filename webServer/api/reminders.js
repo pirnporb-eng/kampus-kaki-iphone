@@ -1,7 +1,8 @@
 // The app sends its next reminders here every time something changes.
 import { createHash } from 'node:crypto';
+import { setTimeout as wait } from 'node:timers/promises';
 import { remove, save } from '../lib/database.js';
-import { publicKey, push } from '../lib/push.js';
+import { isGone, publicKey, push } from '../lib/push.js';
 import { cleanReminders, cleanSubscription, nextTime } from '../lib/reminders.js';
 
 const MAX_LETTERS = 200_000;
@@ -25,10 +26,12 @@ export async function POST(request) {
   const reminders = cleanReminders(body?.reminders);
   if (!subscription || !reminders) return wrong('not a list of reminders');
 
-  // A test goes out at once and does not touch the saved list
+  // A test goes out after some seconds, so there is time to lock the phone. It does not touch the saved list.
   if (body.isTest === true) {
+    await wait(Math.min(Math.max(Number(body.seconds) || 0, 0), 15) * 1000);
     for (const reminder of reminders.slice(0, 5)) {
-      if (!(await push(subscription, reminder))) return Response.json({ problem: 'gone' }, { status: 410 });
+      const code = await push(subscription, reminder);
+      if (code >= 300) return Response.json({ problem: `push service ${code}` }, { status: isGone(code) ? 410 : 502 });
     }
     return Response.json({ sent: true });
   }

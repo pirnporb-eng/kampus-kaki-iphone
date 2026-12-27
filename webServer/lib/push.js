@@ -21,20 +21,22 @@ async function pushKeys() {
 
 export const publicKey = async () => (await pushKeys()).publicKey;
 
-/** Returns false when this phone no longer wants notifications. */
+/** Returns 201 or another number of the push service. 404 and 410 mean that this phone no longer wants notifications. */
 export async function push(subscription, reminder) {
   const website = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'localhost'}`;
   const text = JSON.stringify({ id: reminder.id, kind: reminder.kind, title: reminder.title, text: reminder.text });
   try {
-    await internet.send(subscription, text, {
+    const answer = await internet.send(subscription, text, {
       vapidDetails: { subject: website, ...(await pushKeys()) },
       TTL: 60 * 60, // an old reminder is of no use after an hour without internet
       urgency: 'high',
       timeout: 10_000,
     });
-    return true;
+    return answer?.statusCode ?? 201;
   } catch (error) {
-    console.error('push failed', error.statusCode ?? error.message);
-    return error.statusCode !== 404 && error.statusCode !== 410;
+    console.error('push failed', new URL(subscription.endpoint).hostname, error.statusCode ?? '', error.message, error.body ?? '');
+    return error.statusCode ?? 500;
   }
 }
+
+export const isGone = (code) => code === 404 || code === 410;

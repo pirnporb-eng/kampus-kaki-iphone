@@ -29,7 +29,7 @@ fun main() {
     scope.launch {
         val web = BrowserWeb()
         val phone = Phone(
-            WebFiles(), WebNotifications(scope), web, BrowserSecrets(), BrowserSignInPage(), readFirebaseProject(web),
+            WebFiles(), WebNotifications(), web, BrowserSecrets(), BrowserSignInPage(), readFirebaseProject(web),
         )
         val model = AppModel(phone, scope)
         onVisibleChange { isVisible -> 

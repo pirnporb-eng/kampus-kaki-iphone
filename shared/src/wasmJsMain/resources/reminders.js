@@ -9,20 +9,23 @@ window.kakiReminders = (() => {
   const worker = canPush ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready) : null;
   worker?.catch((error) => console.warn('no background worker', error));
 
-  let lastSaveWorked = true;
+  let lastError = ''; // what went wrong with the last list or test, for Settings
   let waiting = null;
   let latest = null;
 
-  async function send(body) {
+  async function send(message) {
+    const body = JSON.stringify(message);
     const answer = await fetch('/api/reminders', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(20000),
+      body,
+      keepalive: body.length < 60000, // finish sending, also when the student leaves the app
+      signal: AbortSignal.timeout(30000),
     });
     if (answer.ok) return;
     if (answer.status === 410) await (await (await worker).pushManager.getSubscription())?.unsubscribe();
-    throw new Error('the server answered ' + answer.status);
+    const { problem } = await answer.json().catch(() => ({}));
+    throw new Error(`server ${answer.status} ${problem ?? ''}`);
   }
 
   /** The secret address of this phone at Apple or Google. Made once, after the student said yes. */
@@ -42,10 +45,10 @@ window.kakiReminders = (() => {
       const phone = await subscription();
       if (!phone) return;
       await send({ subscription: phone, reminders: JSON.parse(latest) });
-      lastSaveWorked = true;
+      lastError = '';
     } catch (error) {
       console.warn('reminders not saved', error);
-      lastSaveWorked = false;
+      lastError = String(error.message);
     }
   }
 
@@ -57,7 +60,7 @@ window.kakiReminders = (() => {
       if (!canPush) return 'browser';
       if (Notification.permission === 'denied') return 'blocked';
       if (Notification.permission !== 'granted') return 'off';
-      return lastSaveWorked ? '' : 'not-saved';
+      return lastError && 'error ' + lastError;
     },
     // The question must come right after a tap, or an iPhone does not show it
     ask: async () => { if (canPush) await Notification.requestPermission(); },
@@ -73,11 +76,17 @@ window.kakiReminders = (() => {
       clearTimeout(waiting);
       saveLatest();
     },
-    test: (reminders) => {
+    // The server does the waiting, because the app sleeps when the phone is locked
+    test: (reminders, seconds) => {
       (async () => {
         const phone = await subscription();
-        if (phone) await send({ subscription: phone, reminders: JSON.parse(reminders), isTest: true });
-      })().catch((error) => console.warn('test not sent', error));
+        if (!phone) throw new Error('no permission');
+        await send({ subscription: phone, reminders: JSON.parse(reminders), isTest: true, seconds });
+        lastError = '';
+      })().catch((error) => {
+        console.warn('test not sent', error);
+        lastError = String(error.message);
+      });
     },
     removeShown: async (kind) => {
       if (!canPush) return;

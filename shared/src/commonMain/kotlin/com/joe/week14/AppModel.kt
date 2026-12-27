@@ -25,6 +25,7 @@ import com.joe.week14.logic.subjectKey
 import com.joe.week14.logic.withRoute
 import com.joe.week14.phone.Phone
 import com.joe.week14.reminders.PhoneProblem
+import com.joe.week14.reminders.PlannedReminder
 import com.joe.week14.reminders.ReminderKind
 import com.joe.week14.reminders.planReminders
 import com.joe.week14.reminders.simpleTestReminder
@@ -39,7 +40,9 @@ import com.joe.week14.time.LocalDateTime
 import com.joe.week14.time.now
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 const val REAL_TEST_SECONDS = 10
 
@@ -218,12 +221,18 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
 
     fun confirmScheduleChecked() = change(data.copy(lastScheduleCheck = LocalDateTime.now()))
 
-    fun sendTestNotification() =
-        phone.notifications.showSoon(listOf(simpleTestReminder(LocalDateTime.now())), seconds = 1)
+    fun sendTestNotification() = test(listOf(simpleTestReminder(LocalDateTime.now())), seconds = 1)
 
     /** Sends the student's own next reminders in a few seconds. */
-    fun sendRealTest() =
-        phone.notifications.showSoon(testReminders(data, LocalDateTime.now()), REAL_TEST_SECONDS)
+    fun sendRealTest() = test(testReminders(data, LocalDateTime.now()), REAL_TEST_SECONDS)
+
+    private fun test(reminders: List<PlannedReminder>, seconds: Int) {
+        phone.notifications.showSoon(reminders, seconds)
+        scope.launch {
+            delay((seconds + 4).seconds) // then "Will reminders ring?" can show what went wrong
+            refresh()
+        }
+    }
 
     fun signIn() = signIn { internetCheck.findProblem() ?: account.signInWithGoogle() }
 

@@ -4,6 +4,7 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
+    "api/reminders.js": { "maxDuration": 60 },
     "api/send.js": { "maxDuration": 60, "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
   },
   "schedules": {

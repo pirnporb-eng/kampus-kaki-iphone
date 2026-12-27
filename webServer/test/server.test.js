@@ -61,6 +61,11 @@ test('a test goes out at once, and wrong questions are refused', options, async 
   await post({ subscription: phone('four'), reminders: [reminder('hello', Date.now())], isTest: true });
   assert.deepEqual(sent, ['four: hello']);
   assert.equal(await sendDueReminders(Date.now() + MINUTE), 0);
+  answer = 403;
+  const refused = await post({ subscription: phone('four'), reminders: [reminder('hello', Date.now())], isTest: true });
+  answer = 201;
+  assert.equal(refused.status, 502);
+  assert.deepEqual(await refused.json(), { problem: 'push service 403' });
   assert.equal((await post({ subscription: { ...phone('x'), endpoint: 'https://127.0.0.1/' }, reminders: [] })).status, 400);
   assert.equal((await POST(new Request('https://localhost/', { method: 'POST', body: 'x' }))).status, 400);
 });

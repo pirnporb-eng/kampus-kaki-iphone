@@ -9,6 +9,7 @@ self.addEventListener('push', (event) => {
     body: reminder.text,
     icon: 'icon-180.png',
     tag: reminder.id,
+    renotify: true, // the same test twice must also ring twice
     data: { kind: reminder.kind },
   }));
 });
