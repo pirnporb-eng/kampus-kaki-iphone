@@ -69,6 +69,12 @@ interface SignInPage {
      */
     suspend fun open(address: String, returnScheme: String): String?
 
+    /**
+     * Only on a website: Google's page takes the place of the app, and later the app starts again from the beginning.
+     * This is the address that it then started with, if Google sent the student back. It is given once.
+     */
+    fun takeReturnAddress(): String? = null
+
     /** Secret random letters and numbers. */
     fun randomText(): String
 
@@ -83,6 +89,8 @@ class FirebaseProject(
     val clientId: String,
     val returnScheme: String,
     val bundleId: String,
+    /** True on a website. Then [returnScheme] is the address of the website, and there is no bundle id. */
+    val isWebsite: Boolean = false,
     // Only the tests change these, to use a pretend Firebase on the computer
     val authAddress: String = "https://identitytoolkit.googleapis.com",
     val tokenAddress: String = "https://securetoken.googleapis.com",

@@ -94,6 +94,7 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
         planReminders()
         dropUnfinishedSignIn()
         startSync(isNewSignIn = false)
+        phone.signInPage.takeReturnAddress()?.let { address -> signIn { account.finishOnWebsite(address) } }
     }
 
     /** Called when the app comes back to the screen, to get changes from other phones. */
@@ -222,12 +223,14 @@ class AppModel(private val phone: Phone, private val scope: CoroutineScope) {
     fun sendRealTest() =
         phone.notifications.showSoon(testReminders(data, LocalDateTime.now()), REAL_TEST_SECONDS)
 
-    fun signIn() {
+    fun signIn() = signIn { internetCheck.findProblem() ?: account.signInWithGoogle() }
+
+    private fun signIn(askGoogle: suspend () -> String?) {
         if (isSigningIn) return // tapped twice
         signInMessage = null
         isSigningIn = true
         signInJob = scope.launch {
-            val message = internetCheck.findProblem() ?: account.signInWithGoogle()
+            val message = askGoogle()
             isSigningIn = false
             signInMessage = message
             if (message == null) startSync(isNewSignIn = true) else dropUnfinishedSignIn()

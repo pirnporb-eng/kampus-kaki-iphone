@@ -33,6 +33,11 @@ fun formText(vararg values: Pair<String, String>): String =
 
 /** The values after the "?" of an address. */
 fun valuesIn(address: String): Map<String, String> =
-    address.substringAfter('?', "").substringBefore('#').split('&').filter { '=' in it }.associate {
-        fromWebText(it.substringBefore('=')) to fromWebText(it.substringAfter('='))
-    }
+    readForm(address.substringAfter('?', "").substringBefore('#'))
+
+/** The values after the "#" of an address. A browser never sends this part over the internet. */
+fun hiddenValuesIn(address: String): Map<String, String> = readForm(address.substringAfter('#', ""))
+
+private fun readForm(text: String): Map<String, String> = text.split('&').filter { '=' in it }.associate {
+    fromWebText(it.substringBefore('=')) to fromWebText(it.substringAfter('='))
+}

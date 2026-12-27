@@ -12,8 +12,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 private const val TOO_SLOW = "Signing in took too long. Check your internet, then try again."
+private const val CANCELLED = "Sign-in was cancelled. You can try again."
+private const val GOOGLE_FAILED = "Google sign-in did not work. Please try again."
+private const val QUESTION_FILE = "google-question.json"
 private const val WAIT_MS = 15_000L
 
 /** Google or Firebase answered, but did not accept what we sent. */
@@ -46,7 +51,8 @@ class Account(private val phone: Phone) {
     /** Shows Google's sign-in page. Returns null when it worked, otherwise a message for the student. */
     suspend fun signInWithGoogle(): String? {
         val project = project ?: return "Google sign-in is not set up in this version of the app."
-        return try {
+        if (project.isWebsite) return goToGoogle(project)
+        return messageWhenItFails {
             // These two random texts prove that the answer really belongs to our own question
             val state = phone.signInPage.randomText()
             val verifier = phone.signInPage.randomText()
@@ -63,22 +69,61 @@ class Account(private val phone: Phone) {
                 "prompt" to "select_account", // lets the student choose another account
             )
             val answer = phone.signInPage.open(address, project.returnScheme)
-                ?: return "Sign-in was cancelled. You can try again."
+                ?: return CANCELLED
             val values = valuesIn(answer)
             val code = values["code"]
-            if (code == null || values["state"] != state) return "Google sign-in did not work. Please try again."
+            if (code == null || values["state"] != state) return GOOGLE_FAILED
 
             withTimeoutOrNull(WAIT_MS) { finishSignIn(project, code, verifier, returnAddress); true } ?: return TOO_SLOW
             null
-        } catch (error: CancellationException) {
-            throw error // the student pressed Cancel in the app
-        } catch (error: NoAnswerException) {
-            "The internet stopped working. Check it, then try again."
-        } catch (error: NotAcceptedException) {
-            "This account was not accepted. Check it, then try again."
-        } catch (error: Exception) {
-            "Could not sign in. Check your internet, then try again."
         }
+    }
+
+    /**
+     * On a website, Google's page takes the place of the app. So the random texts are saved, and
+     * [finishOnWebsite] does the rest when Google sends the student back.
+     */
+    private suspend fun goToGoogle(project: FirebaseProject): String? {
+        val state = phone.signInPage.randomText()
+        val nonce = phone.signInPage.randomText()
+        phone.files.write(QUESTION_FILE, JSONObject().put("state", state).put("nonce", nonce).toString())
+        val address = "https://accounts.google.com/o/oauth2/v2/auth?" + formText(
+            "client_id" to project.clientId,
+            "redirect_uri" to project.returnScheme,
+            "response_type" to "id_token", // the signed note itself, because a website cannot keep a secret for the code
+            "scope" to "openid email profile",
+            "state" to state,
+            "nonce" to nonce, // Google writes this in its note
+            "prompt" to "select_account",
+        )
+        phone.signInPage.open(address, project.returnScheme)
+        return CANCELLED
+    }
+
+    /** The second half of [goToGoogle], with the address that Google sent the student back to. */
+    suspend fun finishOnWebsite(returnAddress: String): String? = messageWhenItFails {
+        val question = phone.files.read(QUESTION_FILE)?.let { JSONObject(it) } ?: return GOOGLE_FAILED
+        phone.files.delete(QUESTION_FILE) // it works only once
+        val values = hiddenValuesIn(returnAddress)
+        if (values["state"] != question.getString("state")) return GOOGLE_FAILED
+        if (values["error"] == "access_denied") return CANCELLED
+        val note = values["id_token"] ?: return GOOGLE_FAILED
+        if (nonceIn(note) != question.getString("nonce")) return GOOGLE_FAILED
+
+        withTimeoutOrNull(WAIT_MS) { signInToFirebase(note); true } ?: return TOO_SLOW
+        null
+    }
+
+    private inline fun messageWhenItFails(signIn: () -> String?): String? = try {
+        signIn()
+    } catch (error: CancellationException) {
+        throw error // the student pressed Cancel in the app
+    } catch (error: NoAnswerException) {
+        "The internet stopped working. Check it, then try again."
+    } catch (error: NotAcceptedException) {
+        "This account was not accepted. Check it, then try again."
+    } catch (error: Exception) {
+        "Could not sign in. Check your internet, then try again."
     }
 
     private suspend fun finishSignIn(project: FirebaseProject, code: String, verifier: String, returnAddress: String) {
@@ -190,5 +235,13 @@ class Account(private val phone: Phone) {
     }
 }
 
+/** Google's note has three parts with dots between them. The middle one has the facts, and one of them is our nonce. */
+@OptIn(ExperimentalEncodingApi::class)
+private fun nonceIn(note: String): String {
+    val facts = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL).decode(note.split('.')[1])
+    return JSONObject(facts.decodeToString()).getString("nonce")
+}
+
 /** Firebase checks that the question comes from the app that is registered in the project. */
-fun projectHeaders(project: FirebaseProject): Map<String, String> = mapOf("X-Ios-Bundle-Identifier" to project.bundleId)
+fun projectHeaders(project: FirebaseProject): Map<String, String> =
+    if (project.isWebsite) emptyMap() else mapOf("X-Ios-Bundle-Identifier" to project.bundleId)
