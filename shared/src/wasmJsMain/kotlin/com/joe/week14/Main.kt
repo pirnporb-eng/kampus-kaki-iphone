@@ -2,6 +2,7 @@
 
 package com.joe.week14
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.joe.week14.json.JSONObject
@@ -40,9 +41,9 @@ fun main() {
                 model.onAppLeft()
             }
         }
-        removeLoadingText()
         ComposeViewport(viewportContainerId = "app") {
             Week14Theme(model.data.look, model.background) {
+                LaunchedEffect(Unit) { removeLoadingText() } // only when the screens are really there
                 Week14App(viewModel = model, onOpenNotificationSettings = model::askForNotifications)
             }
         }
